@@ -25,6 +25,7 @@ jobs:
           - 4010:4010
 
     env:
+      BUNDLE_GEMFILE: tool/Gemfile
       BOTASAURUS_SCRAPER_URL: http://localhost:4010
       # Chrome boot plus a 20s wait_for_selector overruns the 30s default; Botasaurus caps a scrape at 45s.
       HTML2RSS_TOTAL_TIMEOUT_SECONDS: "60"
@@ -37,7 +38,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 3.3
+          ruby-version: '4.0'
           bundler-cache: true
 
       - name: Wait for Botasaurus

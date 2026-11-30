@@ -8,9 +8,9 @@
 require 'bundler/setup'
 require 'date'
 require 'optparse'
-require_relative '../tooling/botasaurus_fetch_configs'
-require_relative '../tooling/fetch_check'
-require_relative '../tooling/fetch_report'
+require_relative '../test/support/botasaurus_fetch_configs'
+require_relative '../test/support/fetch_check'
+require_relative '../test/support/fetch_report'
 
 options = { jobs: 8 }
 OptionParser.new do |parser|
@@ -25,7 +25,7 @@ OptionParser.new do |parser|
 end.parse!
 abort 'bin/fetch_report: --out and --status are required' unless options[:out] && options[:status]
 
-config_dir = File.expand_path('../lib/html2rss/configs', __dir__)
+config_dir = File.expand_path('../configs', __dir__)
 # One Botasaurus service renders one page at a time; parallel requests time out in its queue.
 botasaurus_files, plain_files = Dir.glob('**/*.yml', base: config_dir).partition do |file_name|
   BotasaurusFetchConfigs::CONFIGS.include?(file_name)
