@@ -2,8 +2,9 @@
 
 source 'https://rubygems.org'
 
-# CI uses git until registry support is on RubyGems; local monorepo: BUNDLE_LOCAL__HTML2RSS=/path/to/html2rss
-gem 'html2rss', github: 'html2rss/html2rss', branch: 'feat/registry-v1'
+# Temporary: until the next html2rss minor release ships the registry API on RubyGems.
+# Local monorepo: BUNDLE_LOCAL__HTML2RSS=/path/to/html2rss
+gem 'html2rss', github: 'html2rss/html2rss', branch: 'brain/t5c'
 
 group :development do
   gem 'nokogiri'

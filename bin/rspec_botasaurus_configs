@@ -13,6 +13,6 @@ BotasaurusFetchConfigs::CONFIGS.each do |config|
   args << '--example'
   args << config
 end
-args << 'test/configs_dynamic_spec.rb'
+args << 'spec/html2rss/configs_dynamic_spec.rb'
 
-exec({ 'BUNDLE_GEMFILE' => 'tool/Gemfile' }, *args)
+exec(*args)

@@ -17,11 +17,11 @@ channel:
   ttl: 360
 request:
   botasaurus:
-    wait_for_selector: 'a.button[href*="/news/press-release/"]'
+    wait_for_selector: 'a[title][href*="/news/press-release/20"]'
     wait_timeout_seconds: 20
 selectors:
   items:
-    selector: 'a.button[href*="/news/press-release/"]'
+    selector: 'a[title][href*="/news/press-release/20"]'
     enhance: false
   title:
     extractor: text

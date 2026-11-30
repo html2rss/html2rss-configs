@@ -33,15 +33,15 @@ test-fetch-botasaurus-configs:
 
 test-config:
 	@if [ -z "$(CONFIG)" ]; then \
-		echo "Usage: make test-config CONFIG=github.com/releases.yml"; \
-		echo "       make test-config CONFIG=github.com"; \
+		echo "Usage: make test-config CONFIG=reddit.com/subreddit.yml"; \
+		echo "       make test-config CONFIG=reddit.com"; \
 		exit 1; \
 	fi
 	$(BUNDLE) rspec --example "$(CONFIG)" test/configs_dynamic_spec.rb
 
 test-domain:
 	@if [ -z "$(DOMAIN)" ]; then \
-		echo "Usage: make test-domain DOMAIN=github.com"; \
+		echo "Usage: make test-domain DOMAIN=reddit.com"; \
 		exit 1; \
 	fi
 	$(BUNDLE) rspec --example "$(DOMAIN)" test/configs_dynamic_spec.rb

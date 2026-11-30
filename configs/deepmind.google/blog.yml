@@ -17,7 +17,7 @@ channel:
 selectors:
   items:
     selector: .card__inner
-    enhance: false
+    enhance: true
   title:
     selector: h3
   url:

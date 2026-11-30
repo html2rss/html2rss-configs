@@ -23,21 +23,23 @@ if test_files.empty?
   exit 0
 end
 
-failed = false
-
-test_files.each do |file|
+failed = test_files.filter_map do |file|
   config_name = file.delete_prefix('configs/')
   puts "Testing changed config: #{config_name}"
   bundle_gemfile = ENV.fetch('BUNDLE_GEMFILE', nil)
   ENV['BUNDLE_GEMFILE'] = 'tool/Gemfile'
-  ok = system('bundle', 'exec', 'rspec', '--example', config_name, '--tag', 'fetch',
-              'test/configs_dynamic_spec.rb')
+  passed = system('bundle', 'exec', 'rspec', '--example', config_name, '--tag', 'fetch',
+                  'test/configs_dynamic_spec.rb')
   if bundle_gemfile.nil?
     ENV.delete('BUNDLE_GEMFILE')
   else
     ENV['BUNDLE_GEMFILE'] = bundle_gemfile
   end
-  failed ||= !ok
+  config_name unless passed
 end
 
-exit 1 if failed
+exit 0 if failed.empty?
+
+puts "Fetch failed for #{failed.size} of #{test_files.size} changed configs:"
+failed.each { |name| puts "  #{name}" }
+exit 1
