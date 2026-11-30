@@ -8,7 +8,7 @@ require 'tmpdir'
 require 'html2rss'
 
 REPO_ROOT = File.expand_path('..', __dir__)
-CONFIGS_DIR = File.join(REPO_ROOT, 'configs')
+CONFIGS_DIR = ENV.fetch('CONFIGS_DIR', File.join(REPO_ROOT, 'configs'))
 DIST_DIR = File.join(REPO_ROOT, 'dist')
 
 ##

@@ -4,7 +4,7 @@ source 'https://rubygems.org'
 
 # Temporary: until the next html2rss minor release ships the registry API on RubyGems.
 # Local monorepo: BUNDLE_LOCAL__HTML2RSS=/path/to/html2rss
-gem 'html2rss', github: 'html2rss/html2rss', branch: 'brain/t5c'
+gem 'html2rss', github: 'html2rss/html2rss', ref: '9ad3e5eed20740cf981153a3234162f2617647a3'
 
 group :development do
   gem 'nokogiri'

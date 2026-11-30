@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/html2rss/html2rss.git
   revision: 9ad3e5eed20740cf981153a3234162f2617647a3
-  branch: brain/t5c
+  ref: 9ad3e5eed20740cf981153a3234162f2617647a3
   specs:
     html2rss (0.36.2)
       addressable (~> 2.7)

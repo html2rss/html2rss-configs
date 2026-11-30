@@ -68,6 +68,39 @@ RSpec.describe 'registry bundle' do
     end
   end
 
+  def build_with_clash(configs_dir, alias_id: nil)
+    source = File.read(File.join(repo_root, 'configs/anthropic.com/news.yml'))
+    second = alias_id ? source.sub(/^  id: .*$/, "  id: a.example/second\n  aliases:\n    - #{alias_id}") : source
+    FileUtils.mkdir_p(File.join(configs_dir, 'a.example'))
+    File.write(File.join(configs_dir, 'a.example/first.yml'), source)
+    File.write(File.join(configs_dir, 'a.example/second.yml'), second)
+    run_build_in(configs_dir)
+  end
+
+  def run_build_in(configs_dir)
+    env = { 'BUNDLE_GEMFILE' => File.join(repo_root, 'tool/Gemfile'), 'CONFIGS_DIR' => configs_dir }
+    Open3.capture3(env, File.join(repo_root, 'tool/registry-build'), '--output', File.join(configs_dir, 'out.tgz'),
+                   chdir: repo_root)
+  end
+
+  it 'fails the build when two configs share a registry.id', :aggregate_failures do
+    Dir.mktmpdir do |tmpdir|
+      _stdout, stderr, status = build_with_clash(File.join(tmpdir, 'configs'))
+
+      expect(status).not_to be_success
+      expect(stderr).to include('Duplicate or conflicting')
+    end
+  end
+
+  it 'fails the build when an alias clashes with another registry.id', :aggregate_failures do
+    Dir.mktmpdir do |tmpdir|
+      _stdout, stderr, status = build_with_clash(File.join(tmpdir, 'configs'), alias_id: 'anthropic.com/news')
+
+      expect(status).not_to be_success
+      expect(stderr).to include('Duplicate or conflicting')
+    end
+  end
+
   def build_and_return(output_path)
     build_bundle(output_path)
     output_path
