@@ -5,7 +5,6 @@ require 'bundler/setup'
 require 'fileutils'
 require 'optparse'
 require 'tmpdir'
-require 'yaml'
 require 'html2rss'
 
 REPO_ROOT = File.expand_path('..', __dir__)
@@ -22,21 +21,6 @@ def validate_config!(staging, relative_path)
   return if result.success?
 
   abort "Validation failed for #{relative_path}:\n  #{result.issues.join("\n  ")}"
-end
-
-##
-# @param staging [String]
-# @param relative_paths [Array<String>]
-# @return [void]
-def reject_duplicate_ids!(staging, relative_paths)
-  ids = relative_paths.map do |relative_path|
-    config = YAML.safe_load_file(File.join(staging, relative_path), symbolize_names: true)
-    Html2rss::Registry::CatalogBuilder.entry_id(config, relative_path)
-  end
-  duplicates = ids.group_by(&:itself).select { |_, group| group.size > 1 }.keys
-  return if duplicates.empty?
-
-  abort "Duplicate registry.id values: #{duplicates.sort.join(', ')}"
 end
 
 ##
@@ -91,7 +75,6 @@ Dir.mktmpdir('registry-build') do |staging|
   abort 'No config files found under configs/' if relative_paths.empty?
 
   relative_paths.each { |relative_path| validate_config!(staging, relative_path) }
-  reject_duplicate_ids!(staging, relative_paths)
   enforce_build_limits!(staging, relative_paths)
 
   file_index = Html2rss::Registry::Manifest.file_index(staging, relative_paths)
@@ -110,6 +93,9 @@ Dir.mktmpdir('registry-build') do |staging|
       bundle_dir: staging
     )
   end
+
+  # Core owns id/alias uniqueness: Bundle.load rejects duplicate ids and id/alias collisions.
+  Html2rss::Registry::Bundle.load(staging, trust: :integrity_only)
 
   FileUtils.mkdir_p(File.dirname(options[:output]))
   File.open(options[:output], 'wb') do |io|

@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/html2rss/html2rss/refs/heads/master/schema/html2rss-config.schema.json
 registry:
   id: consilium.europa.eu/press-releases
+  aliases:
+    - www.consilium.europa.eu/press-releases
 directory:
   topics:
     - civic
