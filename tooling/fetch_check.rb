@@ -9,7 +9,7 @@ require_relative 'botasaurus_fetch_configs'
 # Fetches one curated config and judges whether it ships real articles.
 #
 # Live extraction, the item minimum and the quality audit come from
-# Html2rss::Test. This class adds the repo's own bar: links are
+# Html2rss.test. This class adds the repo's own bar: links are
 # absolute and titles are not navigation or footer chrome. A site that
 # refuses the fetch (CDN block, anti-bot interstitial) is reported as
 # blocked, not failed, because the refusal says nothing about the config.
@@ -63,8 +63,8 @@ class FetchCheck
   def call
     return result(:skipped, problems: ['needs BOTASAURUS_SCRAPER_URL']) if botasaurus_unavailable?
 
-    test = Html2rss::Test.call(@config, params: @config.fetch(:params, {}),
-                                        min_items: MIN_ITEMS, sample_limit: 10_000)
+    test = Html2rss.test(@config, params: @config.fetch(:params, {}),
+                                  min_items: MIN_ITEMS, sample_limit: 10_000)
     return result(:blocked, problems: [test.error_message]) if test.error_message.to_s.include?(BLOCKED_ERROR)
 
     judge(test)

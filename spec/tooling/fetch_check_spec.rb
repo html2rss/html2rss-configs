@@ -13,15 +13,15 @@ RSpec.describe FetchCheck do
     ]
   end
 
-  before { allow(Html2rss::Test).to receive(:call).and_return(test_result) }
+  before { allow(Html2rss).to receive(:test).and_return(test_result) }
 
   def article(title, published_at, url: "https://example.com/#{title.downcase.tr(' ', '-')}")
     { title:, url:, published_at: }
   end
 
   def fetch_outcome(items:, error_message: nil, warnings: [])
-    instance_double(Html2rss::Test::Result, items:, item_count: items.size, error_message:,
-                                            quality_report: instance_double(Html2rss::Test::QualityReport, warnings:))
+    instance_double(Html2rss::Curation::Test::Result, items:, item_count: items.size, error_message:,
+                                                      quality_report: instance_double(Html2rss::Curation::Test::QualityReport, warnings:))
   end
 
   context 'with three real articles' do
@@ -32,7 +32,7 @@ RSpec.describe FetchCheck do
 
     it 'asks the gem for the repo minimum' do
       check
-      expect(Html2rss::Test).to have_received(:call).with(config, params: {}, min_items: 3, sample_limit: 10_000)
+      expect(Html2rss).to have_received(:test).with(config, params: {}, min_items: 3, sample_limit: 10_000)
     end
   end
 
@@ -55,7 +55,7 @@ RSpec.describe FetchCheck do
   end
 
   context 'when building the feed raises outside html2rss' do
-    before { allow(Html2rss::Test).to receive(:call).and_raise(RSS::NotSetError.new('maker.items', %w[title])) }
+    before { allow(Html2rss).to receive(:test).and_raise(RSS::NotSetError.new('maker.items', %w[title])) }
 
     it 'fails with the error' do
       expect(check).to have_attributes(status: :failed, problems: [a_string_starting_with('RSS::NotSetError')])
@@ -106,7 +106,7 @@ RSpec.describe FetchCheck do
 
     it 'skips without fetching', :aggregate_failures do
       expect(check).to be_skipped
-      expect(Html2rss::Test).not_to have_received(:call)
+      expect(Html2rss).not_to have_received(:test)
     end
   end
 
