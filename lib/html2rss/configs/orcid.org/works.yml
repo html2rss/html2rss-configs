@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/html2rss/html2rss/refs/heads/master/schema/html2rss-config.schema.json
+directory:
+  topics:
+    - research
+  title: "ORCID works"
+  summary: "Publications listed on a public ORCID record."
+parameters:
+  orcid_id:
+    type: string
+    default: "0000-0002-1825-0097"
+
+headers:
+  Accept: application/json
+
+channel:
+  language: en
+  time_zone: UTC
+  ttl: 360
+  url: https://pub.orcid.org/v3.0/%<orcid_id>s/works
+  title: "ORCID works"
+selectors:
+  items:
+    selector: "work-summary > array > object"
+    enhance: false
+  title:
+    selector: "title title value"
+  url:
+    selector: "> path"
+    post_process:
+      - name: template
+        string: "https://orcid.org%<self>s"
