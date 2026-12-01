@@ -20,12 +20,28 @@ channel:
   title: "ORCID works"
 selectors:
   items:
-    selector: "work-summary > array > object"
+    selector: "group > array > object > work-summary > array > object:first-child"
     enhance: false
   title:
     selector: "title title value"
   url:
-    selector: "> path"
+    selector: "external-ids > object > external-id > array > object:has(> external-id-type:contains('doi')) > external-id-value"
     post_process:
       - name: template
-        string: "https://orcid.org%<self>s"
+        string: "https://doi.org/%<self>s"
+  month:
+    selector: "publication-date > object > month > object > value"
+  day:
+    selector: "publication-date > object > day > object > value"
+  published_at:
+    selector: "publication-date > object > year > object > value"
+    post_process:
+      - name: template
+        string: "%<self>s-%<month>s-%<day>s"
+      - name: gsub
+        pattern: "--\\z"
+        replacement: "-01-01"
+      - name: gsub
+        pattern: "-\\z"
+        replacement: "-01"
+      - name: parse_time
