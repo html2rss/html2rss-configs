@@ -20,8 +20,9 @@ RSpec.describe FetchCheck do
   end
 
   def fetch_outcome(items:, error_message: nil, warnings: [])
+    report = instance_double(Html2rss::Curation::Test::QualityReport, warnings:)
     instance_double(Html2rss::Curation::Test::Result, items:, item_count: items.size, error_message:,
-                                                      quality_report: instance_double(Html2rss::Curation::Test::QualityReport, warnings:))
+                                                      quality_report: report)
   end
 
   context 'with three real articles' do
