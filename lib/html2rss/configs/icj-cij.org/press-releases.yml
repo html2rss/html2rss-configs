@@ -13,7 +13,7 @@ channel:
   ttl: 360
 selectors:
   items:
-    selector: .views-row
+    selector: ".views-row:has(.views-field-field-press-release-number a[href])"
     enhance: false
   title:
     selector: .views-field-field-document-long-title

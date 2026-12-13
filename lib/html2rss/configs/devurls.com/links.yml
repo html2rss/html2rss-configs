@@ -12,7 +12,7 @@ channel:
   ttl: 180
 selectors:
   items:
-    selector: ".publisher-link:has(.link a)"
+    selector: ".publisher-link:has(.link a[href])"
     enhance: false
   title:
     selector: ".link a"

@@ -13,7 +13,7 @@ channel:
   ttl: 3600
 selectors:
   items:
-    selector: ".card-body"
+    selector: ".card-body:has(.link-group a[href])"
   title:
     selector: ".h5"
   url:

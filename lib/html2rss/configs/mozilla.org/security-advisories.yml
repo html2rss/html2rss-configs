@@ -13,7 +13,7 @@ channel:
   ttl: 360
 selectors:
   items:
-    selector: "main li"
+    selector: 'main li:has(a[href*="/security/advisories/mfsa"])'
     enhance: false
   title:
     selector: 'a[href*="/security/advisories/mfsa"]'
