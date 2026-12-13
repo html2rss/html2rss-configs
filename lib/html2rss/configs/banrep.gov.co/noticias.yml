@@ -5,21 +5,24 @@ directory:
     - civic
   title: "Banco de la República Colombia — Noticias"
   summary: Banco de la República Colombia — Noticias updates and announcements.
+strategy: botasaurus
 
 channel:
   title: "Banco de la República Colombia — Noticias"
   url: https://www.banrep.gov.co/es/noticias
   language: es
-  time_zone: UTC
+  time_zone: America/Bogota
   ttl: 360
 selectors:
   items:
-    selector: "div.views-row:has(h3), article:has(h3)"
+    selector: 'div.card-event:has(a[href*="/es/noticias/"])'
     enhance: false
   title:
-    selector: "h3 a"
+    selector: 'a[href*="/es/noticias/"]'
+    post_process:
+      - name: gsub
+        pattern: "/\\A\\S+,\\s+\\d{1,2} de \\S+ de \\d{4}\\s+/"
+        replacement: ""
   url:
-    selector: "h3 a"
+    selector: 'a[href*="/es/noticias/"]'
     extractor: href
-  published_at:
-    selector: "time"
