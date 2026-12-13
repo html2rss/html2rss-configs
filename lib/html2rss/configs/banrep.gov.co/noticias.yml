@@ -26,3 +26,46 @@ selectors:
   url:
     selector: 'a[href*="/es/noticias/"]'
     extractor: href
+  published_at:
+    selector: 'a[href*="/es/noticias/"]'
+    post_process:
+      - name: gsub
+        pattern: "/\\A\\S+,\\s+(\\d{1,2}) de (\\S+) de (\\d{4})[\\s\\S]*/"
+        replacement: "\\1 \\2 \\3"
+      - name: gsub
+        pattern: "/enero/"
+        replacement: January
+      - name: gsub
+        pattern: "/febrero/"
+        replacement: February
+      - name: gsub
+        pattern: "/marzo/"
+        replacement: March
+      - name: gsub
+        pattern: "/abril/"
+        replacement: April
+      - name: gsub
+        pattern: "/mayo/"
+        replacement: May
+      - name: gsub
+        pattern: "/junio/"
+        replacement: June
+      - name: gsub
+        pattern: "/julio/"
+        replacement: July
+      - name: gsub
+        pattern: "/agosto/"
+        replacement: August
+      - name: gsub
+        pattern: "/septiembre/"
+        replacement: September
+      - name: gsub
+        pattern: "/octubre/"
+        replacement: October
+      - name: gsub
+        pattern: "/noviembre/"
+        replacement: November
+      - name: gsub
+        pattern: "/diciembre/"
+        replacement: December
+      - name: parse_time
