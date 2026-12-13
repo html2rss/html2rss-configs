@@ -4,8 +4,8 @@ queue_rules:
       - author=dependabot[bot]
     merge_conditions:
       - author=dependabot[bot]
-      - status-success=test
-      - status-success=lint
+      - check-success=test
+      - check-success=lint
       - base=master
     merge_method: squash
 
