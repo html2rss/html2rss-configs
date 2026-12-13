@@ -66,6 +66,28 @@ RSpec.describe FetchReport do
     end
   end
 
+  context 'when a stale config is exempt' do
+    let(:results) do
+      [passed('orcid.org/works.yml', newest: Time.utc(2012, 1, 1)),
+       passed('c.org/news.yml', newest: Time.utc(2026, 1, 1))]
+    end
+
+    it 'is not stale, but listed as exempt', :aggregate_failures do
+      markdown = report.to_markdown
+      expect(markdown).to include("## Stale (1)\n", '- `c.org/news.yml` newest item 2026-01-01',
+                                  '## Stale-exempt (1)', '- `orcid.org/works.yml` newest item 2012-01-01: ')
+      expect(markdown).not_to include('- `orcid.org/works.yml` newest item 2012-01-01 (due for removal)')
+    end
+  end
+
+  context 'when the only stale config is exempt' do
+    let(:results) { [passed('orcid.org/works.yml', newest: Time.utc(2012, 1, 1))] }
+
+    it 'is clear' do
+      expect(report).not_to be_actionable
+    end
+  end
+
   context 'when a config has no dates' do
     let(:results) { [passed('e.org/news.yml', newest: nil)] }
 
