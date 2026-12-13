@@ -13,6 +13,11 @@ class FetchReport
   REMOVAL_AFTER_DAYS = 13 * 7
   STALE_AFTER_DAYS = 183
   STALE_REMOVAL_AFTER_DAYS = 365
+  # Configs whose source publishes rarely by nature; never stale, still checked for failures.
+  STALE_EXEMPT = {
+    'orcid.org/works.yml' => "default record is ORCID's fictional test researcher; works end in 2012",
+    'support.apple.com/exchange_repair.yml' => 'Apple adds repair programs rarely'
+  }.freeze
   # Only says enhance would change nothing, which configs with enhance: false expect.
   IGNORED_WARNINGS = %w[enhance_no_op].freeze
   STATE_MARKER = /<!-- fetch-report-state (?<json>\{.*?\}) -->/m
@@ -51,6 +56,7 @@ class FetchReport
       section('Due for removal', due_lines, 'Failing for 13 weeks or more. Repair or remove each by PR.'),
       section('Failing', failing_lines, 'Counted toward removal from the date shown.'),
       section('Stale', stale_lines, 'No item newer than 6 months. Remove after 12 months without a new item.'),
+      section('Stale-exempt', exempt_lines, 'Publishes rarely by nature. Not counted.'),
       section('Blocked on CI', blocked_lines, 'The site refused the runner. Not counted; check locally each quarter.'),
       section('Quality warnings', warning_lines, 'Reported by html2rss; not failures.'),
       state_comment
@@ -63,7 +69,9 @@ class FetchReport
 
   def days_failing(result) = (@today - @failing_since.fetch(result.file_name)).to_i
 
-  def stale
+  def stale = outdated.reject { |result| STALE_EXEMPT.key?(result.file_name) }
+
+  def outdated
     @results.select do |result|
       result.status == :passed && result.newest_published_at &&
         (@today - result.newest_published_at.to_date).to_i > STALE_AFTER_DAYS
@@ -98,6 +106,13 @@ class FetchReport
       newest = result.newest_published_at.to_date
       due = (@today - newest).to_i > STALE_REMOVAL_AFTER_DAYS ? ' (due for removal)' : ''
       "- `#{result.file_name}` newest item #{newest}#{due}"
+    end
+  end
+
+  def exempt_lines
+    outdated.filter_map do |result|
+      reason = STALE_EXEMPT[result.file_name]
+      "- `#{result.file_name}` newest item #{result.newest_published_at.to_date}: #{reason}" if reason
     end
   end
 

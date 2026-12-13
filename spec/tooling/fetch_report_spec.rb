@@ -66,6 +66,44 @@ RSpec.describe FetchReport do
     end
   end
 
+  context 'when a stale config is exempt' do
+    let(:results) do
+      [passed('orcid.org/works.yml', newest: Time.utc(2012, 1, 1)),
+       passed('c.org/news.yml', newest: Time.utc(2026, 1, 1))]
+    end
+
+    it 'is not stale, but listed as exempt', :aggregate_failures do
+      markdown = report.to_markdown
+      expect(markdown).to include("## Stale (1)\n", '- `c.org/news.yml` newest item 2026-01-01',
+                                  '## Stale-exempt (1)', '- `orcid.org/works.yml` newest item 2012-01-01: ')
+      expect(markdown).not_to include('- `orcid.org/works.yml` newest item 2012-01-01 (due for removal)')
+    end
+  end
+
+  context 'when the only stale config is exempt' do
+    let(:results) { [passed('orcid.org/works.yml', newest: Time.utc(2012, 1, 1))] }
+
+    it 'is clear' do
+      expect(report).not_to be_actionable
+    end
+  end
+
+  context 'when an exempt config fails' do
+    let(:results) { [failed('orcid.org/works.yml')] }
+
+    it 'is still reported as failing', :aggregate_failures do
+      expect(report).to be_actionable
+      expect(report.to_markdown).to include("## Failing (1)\n", '- `orcid.org/works.yml` since 2026-12-07')
+    end
+  end
+
+  describe 'STALE_EXEMPT' do
+    it 'names only existing configs' do
+      configs = Dir.glob('**/*.yml', base: File.expand_path('../../lib/html2rss/configs', __dir__))
+      expect(described_class::STALE_EXEMPT.keys - configs).to be_empty
+    end
+  end
+
   context 'when a config has no dates' do
     let(:results) { [passed('e.org/news.yml', newest: nil)] }
 
