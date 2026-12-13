@@ -15,5 +15,5 @@ channel:
   ttl: 360
 selectors:
   items:
-    selector: div.col-sm-10
+    selector: 'div.col-sm-10:has(a[href^="/news/"])'
     enhance: true

@@ -13,7 +13,7 @@ channel:
   time_zone: America/New_York
 selectors:
   items:
-    selector: '[class$="teaser"]'
+    selector: '[class$="teaser"]:has(a[href])'
   title:
     selector: a
   url:
