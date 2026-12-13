@@ -19,7 +19,7 @@ request:
     wait_timeout_seconds: 20
 selectors:
   items:
-    selector: "td.NewsItemText"
+    selector: "td.NewsItemText:has(a[href])"
     enhance: false
   title:
     selector: a

@@ -20,7 +20,7 @@ request:
     wait_timeout_seconds: 20
 selectors:
   items:
-    selector: ".table-wrapper table tbody > tr:not(:first-child)"
+    selector: ".table-wrapper table tbody > tr:not(:first-child):has(a[href])"
     enhance: false
   title:
     selector: a
