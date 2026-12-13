@@ -7,13 +7,13 @@ directory:
 channel:
   language: en
   title: "IAAPA — News"
-  url: https://iaapa.org/news-funworld
+  url: https://iaapa.org/news-funworld/news-and-features
   time_zone: UTC
   ttl: 720
 enhance: true
 selectors:
   items:
-    selector: ".views-row > article"
+    selector: ".views-row > article:has(a[href])"
   title:
     selector: h3
   url:
