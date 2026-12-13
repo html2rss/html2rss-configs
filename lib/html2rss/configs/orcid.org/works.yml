@@ -3,7 +3,7 @@ directory:
   topics:
     - research
   title: "ORCID works"
-  summary: "Publications listed on a public ORCID record."
+  summary: "Publications on a public ORCID record (default: Josiah Carberry, ORCID's fictional psychoceramics professor)."
 parameters:
   orcid_id:
     type: string
