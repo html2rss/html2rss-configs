@@ -88,6 +88,22 @@ RSpec.describe FetchReport do
     end
   end
 
+  context 'when an exempt config fails' do
+    let(:results) { [failed('orcid.org/works.yml')] }
+
+    it 'is still reported as failing', :aggregate_failures do
+      expect(report).to be_actionable
+      expect(report.to_markdown).to include("## Failing (1)\n", '- `orcid.org/works.yml` since 2026-12-07')
+    end
+  end
+
+  describe 'STALE_EXEMPT' do
+    it 'names only existing configs' do
+      configs = Dir.glob('**/*.yml', base: File.expand_path('../../lib/html2rss/configs', __dir__))
+      expect(described_class::STALE_EXEMPT.keys - configs).to be_empty
+    end
+  end
+
   context 'when a config has no dates' do
     let(:results) { [passed('e.org/news.yml', newest: nil)] }
 
