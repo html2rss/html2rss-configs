@@ -4,7 +4,6 @@ directory:
     - travel
   title: "Booking.com — Travel articles"
   summary: "Destination guides, itineraries and travel tips from Booking.com."
-strategy: botasaurus
 
 channel:
   title: "Booking.com — Travel articles"

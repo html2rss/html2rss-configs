@@ -3,17 +3,24 @@ directory:
   topics:
     - science
     - consumer
-  title: Swissmedic — Media Releases
+  title: Swissmedic — News
   summary:
-    Swiss Agency for Therapeutic Products medicine authorizations and medical
-    device surveillance.
+    Swiss Agency for Therapeutic Products announcements, safety notices (DHPC)
+    and supply updates.
 channel:
-  title: Swissmedic — Media Releases
-  url: https://www.swissmedic.ch/swissmedic/en/home/news/mitteilungen.html
+  title: Swissmedic — News
+  url: https://www.swissmedic.ch/en/
   language: en
-  time_zone: UTC
+  time_zone: Europe/Zurich
   ttl: 360
 selectors:
   items:
-    selector: div[class*="teaser"]
-    enhance: true
+    selector: 'article.teaser-news-card:has(a[href]):not(:has(a[href*="/jobs/"]))'
+    enhance: false
+  title:
+    selector: .teaser-news-card__title
+  url:
+    selector: a[href]
+    extractor: href
+  description:
+    selector: .teaser-news-card__description

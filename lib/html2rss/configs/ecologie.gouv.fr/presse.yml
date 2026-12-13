@@ -10,10 +10,19 @@ directory:
 channel:
   title: Transition Écologique — Espace Presse
   url: https://www.ecologie.gouv.fr/presse
-  language: en
-  time_zone: UTC
+  language: fr
+  time_zone: Europe/Paris
   ttl: 360
 selectors:
   items:
-    selector: div.fr-col
-    enhance: true
+    selector: div.fr-card
+    enhance: false
+  title:
+    selector: h3.fr-card__title a
+  url:
+    selector: h3.fr-card__title a
+    extractor: href
+  categories:
+    - category
+  category:
+    selector: p.fr-tag
