@@ -9,6 +9,7 @@ Primary goal: add or repair configs that are stable, shippable, and easy to veri
 - Source of truth here: `lib/html2rss/configs/`.
 - Do not hand-edit generated schema output.
 - Keep config work separate from downstream docs, web, or example changes unless the task explicitly includes them.
+- Docs: a change to a user-facing surface (config keys or defaults, env vars or flags, CLI/MCP verbs, feed output, user-visible error kinds, operator signals such as logs, health, metrics) updates its page on https://html2rss.github.io in a linked docs PR. The README is an entry point: keep only what a reader needs before a first run or first PR; depth lives on the docs site. Rule owner: html2rss/workspace AGENTS.md.
 
 ## Defaults
 
