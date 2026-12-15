@@ -1,0 +1,35 @@
+name: Suggest a site
+description: Suggest a site for the Feed Directory.
+title: "Suggest: "
+labels: ["site-suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A maintainer checks each suggestion and decides whether a config fits the Feed Directory. You do not need to write a config.
+  - type: input
+    id: url
+    attributes:
+      label: Listing URL
+      description: The page that lists the articles, posts, or items to follow.
+      placeholder: https://example.com/news
+    validations:
+      required: true
+  - type: textarea
+    id: contents
+    attributes:
+      label: What should the feed contain?
+      description: One or two sentences, for example "new blog posts" or "press releases only".
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language (optional)
+      description: The language of the page, for example `en` or `de`.
+  - type: checkboxes
+    id: native-feed
+    attributes:
+      label: Existing feed
+      options:
+        - label: I checked, and the site has no RSS or Atom feed of its own.
