@@ -13,7 +13,7 @@ channel:
   language: de
   url: https://www.welt.de/autor/%<author>s/
   time_zone: Europe/Berlin
-  title: "WELT — Author articles"
+  title: "WELT — %<author>s"
   ttl: 360
 selectors:
   items:
