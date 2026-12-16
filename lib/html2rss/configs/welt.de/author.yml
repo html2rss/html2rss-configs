@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/html2rss/html2rss/refs/heads/master/schema/html2rss-config.schema.json
+directory:
+  topics:
+    - news
+  title: "WELT — Author articles"
+  summary: "Latest articles by one WELT author; set the author slug from welt.de/autor/<slug>/."
+parameters:
+  author:
+    type: string
+    default: "ulf-poschardt"
+
+channel:
+  language: de
+  url: https://www.welt.de/autor/%<author>s/
+  time_zone: Europe/Berlin
+  title: "WELT — %<author>s"
+  ttl: 360
+selectors:
+  items:
+    selector: "article.c-teaser"
+    enhance: false
+  title:
+    selector: ".c-teaser__headline-link"
+  url:
+    selector: ".c-teaser__headline-link"
+    extractor: "href"
+  description:
+    selector: ".c-teaser__intro"
+  categories:
+    - topic
+  topic:
+    selector: ".c-teaser__topic"
