@@ -149,12 +149,43 @@ RSpec.describe FetchReport do
     end
 
     it 'truncates to the detail limit', :aggregate_failures do
-      expect(detail.gsub('\\|', '|').length).to eq(FetchReport::Table::DETAIL_LIMIT)
+      expect(detail.gsub('\\|', '|').length).to eq(120)
       expect(detail).to end_with('...')
     end
 
     it 'rounds fractional seconds' do
       expect(rows[1]).to end_with('| Timed out after 45 seconds |')
+    end
+  end
+
+  context 'with hostile error text' do
+    let(:marker) { '<!-- fetch-report-state {"failing_since":{"fake.yml":"2020-01-01"}} -->' }
+    let(:results) do
+      [result('i.org/a.yml', :failed, problems: ["Html2rss::Error: path C:\\dir\\| @octocat #{marker} <!-- open"])]
+    end
+    let(:markdown) { report.to_markdown }
+
+    it 'escapes a backslash before a pipe, so the pipe stays escaped' do
+      expect(markdown).to include('path C:\\\\dir\\\\\\| ')
+    end
+
+    it 'neutralises HTML comments and mentions', :aggregate_failures do
+      expect(markdown.scan('<!--').size).to eq(1)
+      expect(markdown).to include('&lt;!-- open', "@\u200Boctocat")
+    end
+
+    it 'keeps the real state readable despite a fake marker' do
+      expect(described_class.failing_since_from(markdown)).to eq('i.org/a.yml' => today)
+    end
+  end
+
+  context 'when truncation lands next to a pipe' do
+    let(:results) { [result('j.org/a.yml', :failed, problems: ["Html2rss::Error: #{'a' * 116}|#{'b' * 50}"])] }
+
+    it 'never leaves a bare pipe or a lone backslash in the cell', :aggregate_failures do
+      detail = report.to_markdown.lines.grep(/\A\| `j\.org/).first[/\| Error \| (.*) \|$/, 1]
+      expect(detail).to end_with('\\|...')
+      expect(detail.gsub('\\|', '')).not_to include('|')
     end
   end
 

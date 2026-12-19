@@ -94,9 +94,12 @@ class FetchReport
       end
       text = text.gsub(/\s+/, ' ').strip
       text = "#{text[0, DETAIL_LIMIT - 3].rstrip}..." if text.length > DETAIL_LIMIT
-      text.gsub('|', '\\|')
+      # Remote text must not add cells, open HTML comments (the state marker) or ping users.
+      text.gsub('\\', '\\\\\\\\').gsub('|', '\\|').gsub('<', '&lt;').gsub('@', "@\u200B")
     end
   end
+
+  private_constant :Table
 
   private
 
@@ -122,8 +125,7 @@ class FetchReport
   def section(title, lines, note)
     return if lines.empty?
 
-    count = lines.first.start_with?('| ') ? lines.size - 2 : lines.size
-    "## #{title} (#{count})\n\n#{note}\n\n#{lines.join("\n")}"
+    "## #{title} (#{lines.first.start_with?('| ') ? lines.size - 2 : lines.size})\n\n#{note}\n\n#{lines.join("\n")}"
   end
 
   def due_lines
