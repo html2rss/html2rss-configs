@@ -95,7 +95,7 @@ class FetchReport
       text = text.gsub(/\s+/, ' ').strip
       text = "#{text[0, DETAIL_LIMIT - 3].rstrip}..." if text.length > DETAIL_LIMIT
       # Remote text must not add cells, open HTML comments (the state marker) or ping users.
-      text.gsub('\\', '\\\\\\\\').gsub('|', '\\|').gsub('<', '&lt;').gsub('@', "@\u200B")
+      text.gsub(/[\\|<@]/, '\\' => '\\\\', '|' => '\\|', '<' => '&lt;', '@' => "@\u200B")
     end
   end
 
