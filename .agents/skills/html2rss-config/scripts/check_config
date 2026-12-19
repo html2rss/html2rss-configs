@@ -102,7 +102,11 @@ Dir.chdir(root) do
   end
 
   if fetch
-    spec_file = (root / 'spec/html2rss/configs_dynamic_spec.rb').file? ? 'spec/html2rss/configs_dynamic_spec.rb' : 'test/configs_dynamic_spec.rb'
+    spec_file = if (root / 'spec/html2rss/configs_dynamic_spec.rb').file?
+                  'spec/html2rss/configs_dynamic_spec.rb'
+                else
+                  'test/configs_dynamic_spec.rb'
+                end
     cmd = ['bundle', 'exec', 'rspec', '--tag', 'fetch', '--example', example, spec_file]
     run!(*cmd, env: env)
   end
