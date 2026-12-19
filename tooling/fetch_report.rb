@@ -2,6 +2,7 @@
 
 require 'date'
 require 'json'
+require_relative 'low_frequency_configs'
 
 ##
 # Turns one sweep of FetchCheck results into the weekly issue body.
@@ -13,11 +14,6 @@ class FetchReport
   REMOVAL_AFTER_DAYS = 13 * 7
   STALE_AFTER_DAYS = 183
   STALE_REMOVAL_AFTER_DAYS = 365
-  # Configs whose source publishes rarely by nature; never stale, still checked for failures.
-  STALE_EXEMPT = {
-    'orcid.org/works.yml' => "default record is ORCID's fictional test researcher; works end in 2012",
-    'support.apple.com/exchange_repair.yml' => 'Apple adds repair programs rarely'
-  }.freeze
   # Only says enhance would change nothing, which configs with enhance: false expect.
   IGNORED_WARNINGS = %w[enhance_no_op].freeze
   STATE_MARKER = /<!-- fetch-report-state (?<json>\{.*?\}) -->/m
@@ -107,7 +103,7 @@ class FetchReport
 
   def days_failing(result) = (@today - @failing_since.fetch(result.file_name)).to_i
 
-  def stale = outdated.reject { |result| STALE_EXEMPT.key?(result.file_name) }
+  def stale = outdated.reject { |result| LowFrequencyConfigs::EXEMPT.key?(result.file_name) }
 
   def outdated
     @results.select do |result|
@@ -153,7 +149,7 @@ class FetchReport
 
   def exempt_lines
     outdated.filter_map do |result|
-      reason = STALE_EXEMPT[result.file_name]
+      reason = LowFrequencyConfigs::EXEMPT[result.file_name]
       "- `#{result.file_name}` newest item #{result.newest_published_at.to_date}: #{reason}" if reason
     end
   end
