@@ -16,6 +16,10 @@ require_relative 'botasaurus_fetch_configs'
 class FetchCheck
   MIN_ITEMS = 3
 
+  # A newest item older than this is a wrong-year signal (e.g. a `<time>` text without a year),
+  # not a slow publisher: it is far beyond the 12-month stale removal rule.
+  IMPLAUSIBLY_OLD_YEARS = 3
+
   # Titles that only ever name page chrome, never an article.
   CHROME_TITLE = /\A(?:
     home|start|startseite|news|presse|newsletter|podcast|menu|search|suche|sitemap|
@@ -80,10 +84,11 @@ class FetchCheck
 
   def judge(test)
     items = test.items || []
-    problems = [*test.error_message, *link_problems(items), *chrome_problems(items)]
+    newest_date = newest(items)
+    problems = [*test.error_message, *link_problems(items), *chrome_problems(items), *old_date_problems(newest_date)]
 
     result(problems.empty? ? :passed : :failed,
-           problems:, item_count: test.item_count, newest_published_at: newest(items),
+           problems:, item_count: test.item_count, newest_published_at: newest_date,
            quality_warnings: test.quality_report&.warnings&.map(&:to_s) || [])
   end
 
@@ -98,6 +103,15 @@ class FetchCheck
     return [] if chrome.empty? || chrome.size * 3 < items.size
 
     ["#{chrome.size} of #{items.size} titles look like navigation: #{chrome.first(3).join(' | ')}"]
+  end
+
+  # Only fires when items carry `published_at`; configs without dates have no newest date.
+  def old_date_problems(newest_date)
+    cutoff = Time.now.utc.to_datetime.prev_year(IMPLAUSIBLY_OLD_YEARS).to_time
+    return [] if newest_date.nil? || newest_date >= cutoff
+
+    ["newest published_at #{newest_date.to_date} is more than #{IMPLAUSIBLY_OLD_YEARS} years old; " \
+     'the date likely has the wrong year']
   end
 
   def newest(items)

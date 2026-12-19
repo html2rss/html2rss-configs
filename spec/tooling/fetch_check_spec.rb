@@ -95,6 +95,32 @@ RSpec.describe FetchCheck do
     end
   end
 
+  context 'when the newest date is implausibly old' do
+    let(:articles) do
+      [article('One', '2004-05-01T00:00:00Z'), article('Two', '2011-03-02T00:00:00Z'), article('Three', nil)]
+    end
+
+    it 'fails with the newest date and the threshold' do
+      expect(check).to have_attributes(status: :failed,
+                                       problems: ['newest published_at 2011-03-02 is more than 3 years old; ' \
+                                                  'the date likely has the wrong year'])
+    end
+  end
+
+  context 'when the newest date is two years old' do
+    let(:articles) do
+      [article('One', (Time.now.utc - (2 * 365 * 86_400)).iso8601), article('Two', nil), article('Three', nil)]
+    end
+
+    it('passes') { expect(check).to be_passed }
+  end
+
+  context 'when no item has a published_at' do
+    let(:articles) { [article('One', nil), article('Two', nil), article('Three', nil)] }
+
+    it('passes') { expect(check).to be_passed }
+  end
+
   context 'with a Botasaurus config and no scraper' do
     let(:config) { super().merge(strategy: 'botasaurus') }
 
