@@ -1,6 +1,9 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+# Reason: flat CLI script helpers; splitting is a refactor beyond lint cleanup.
+
 # Parallel recon via html2rss gem (Html2rss.batch_recon / Recon.call).
 # Emits BUILD/DEFER/DROP ledger + slug-named HTML cache for analyze_html.
 #
@@ -211,3 +214,4 @@ end
 rows = run_recon(opts, candidates)
 write_ledger(opts[:ledger], rows)
 summarize(opts, rows)
+# rubocop:enable Metrics/AbcSize, Metrics/MethodLength

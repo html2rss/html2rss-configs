@@ -29,7 +29,7 @@ RSpec.describe 'bin/fetch_report' do # rubocop:disable RSpec/DescribeClass
     run_script('--out', out, '--status', status, '--jobs', '2')
     expect(File.read(status)).to eq('actionable')
     expect(FetchCheck).to have_received(:call).exactly(Html2rss::Configs.file_names.size).times
-    expect(File.read(out)).to include("## Failing (1)\n", "`#{failing_file}` since #{Date.today}")
+    expect(File.read(out)).to include("## Failing (1)\n", "| `#{failing_file}` | #{Date.today} |")
   end
 
   it 'carries the first failing day forward from --previous', :aggregate_failures do
@@ -38,6 +38,6 @@ RSpec.describe 'bin/fetch_report' do # rubocop:disable RSpec/DescribeClass
 
     run_script('--out', out, '--status', status, '--previous', previous)
     expect(File.read(status)).to eq('actionable')
-    expect(File.read(out)).to include("`#{failing_file}` since 2026-01-05")
+    expect(File.read(out)).to include("| `#{failing_file}` | 2026-01-05 |")
   end
 end
