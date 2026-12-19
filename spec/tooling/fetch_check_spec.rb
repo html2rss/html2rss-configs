@@ -107,6 +107,14 @@ RSpec.describe FetchCheck do
     end
   end
 
+  context 'when a low-frequency config ends in 2012' do
+    subject(:check) { described_class.new('orcid.org/works.yml', config).call }
+
+    let(:articles) { [article('One', '2012-05-01T00:00:00Z'), article('Two', nil), article('Three', nil)] }
+
+    it('passes') { expect(check).to be_passed }
+  end
+
   context 'when the newest date is two years old' do
     let(:articles) do
       [article('One', (Time.now.utc - (2 * 365 * 86_400)).iso8601), article('Two', nil), article('Three', nil)]

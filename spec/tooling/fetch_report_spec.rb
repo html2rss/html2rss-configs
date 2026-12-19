@@ -97,10 +97,10 @@ RSpec.describe FetchReport do
     end
   end
 
-  describe 'STALE_EXEMPT' do
+  describe 'LowFrequencyConfigs::EXEMPT' do
     it 'names only existing configs' do
       configs = Dir.glob('**/*.yml', base: File.expand_path('../../lib/html2rss/configs', __dir__))
-      expect(described_class::STALE_EXEMPT.keys - configs).to be_empty
+      expect(LowFrequencyConfigs::EXEMPT.keys - configs).to be_empty
     end
   end
 

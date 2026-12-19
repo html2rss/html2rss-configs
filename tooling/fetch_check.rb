@@ -4,6 +4,7 @@ require 'html2rss'
 require 'html2rss/configs'
 require 'time'
 require_relative 'botasaurus_fetch_configs'
+require_relative 'low_frequency_configs'
 
 ##
 # Fetches one curated config and judges whether it ships real articles.
@@ -105,10 +106,10 @@ class FetchCheck
     ["#{chrome.size} of #{items.size} titles look like navigation: #{chrome.first(3).join(' | ')}"]
   end
 
-  # Only fires when items carry `published_at`; configs without dates have no newest date.
+  # Only fires when items carry `published_at`, and never for low-frequency configs.
   def old_date_problems(newest_date)
     cutoff = Time.now.utc.to_datetime.prev_year(IMPLAUSIBLY_OLD_YEARS).to_time
-    return [] if newest_date.nil? || newest_date >= cutoff
+    return [] if newest_date.nil? || LowFrequencyConfigs::EXEMPT.key?(@file_name) || newest_date >= cutoff
 
     ["newest published_at #{newest_date.to_date} is more than #{IMPLAUSIBLY_OLD_YEARS} years old; " \
      'the date likely has the wrong year']
