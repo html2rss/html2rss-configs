@@ -10,6 +10,7 @@ require 'uri'
 require 'yaml'
 require 'html2rss'
 
+# Shared facade over the html2rss gem for the skill scripts.
 module Html2rssConfigApi
   module_function
 
@@ -46,12 +47,12 @@ module Html2rssConfigApi
   def inject_registry_id(yaml_content, registry_id)
     doc = YAML.safe_load(yaml_content, permitted_classes: [Symbol], symbolize_names: true)
     doc[:registry] = { id: registry_id }
-    modeline, = yaml_content.lines.first&.match(%r{\A(# yaml-language-server:.*)\n}i)
+    modeline, = yaml_content.lines.first&.match(/\A(# yaml-language-server:.*)\n/i)
     body = Html2rss::Config.to_yaml(doc.transform_keys(&:to_sym))
     modeline ? "#{modeline}\n#{body}" : body
   end
 
   def registry_id_for(domain, slug)
-    "#{domain}/#{slug.sub(/\.yml\z/, '')}"
+    "#{domain}/#{slug.delete_suffix('.yml')}"
   end
 end
