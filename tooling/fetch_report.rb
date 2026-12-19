@@ -63,6 +63,41 @@ class FetchReport
     ].compact.join("\n\n")
   end
 
+  ##
+  # GitHub Markdown table cells for the report: short, single-line, pipe-safe.
+  module Table
+    DETAIL_LIMIT = 120
+    # "Html2rss::RequestService::RequestTimedOut: message" => class, message
+    ERROR_LINE = /\A(?<error>(?:[A-Z]\w*::)*[A-Z]\w*): (?<message>.*)\z/m
+
+    module_function
+
+    # @return [Array<String>] header, divider and rows; empty when there are no rows
+    def render(header, rows)
+      return [] if rows.empty?
+
+      [header, header.map { '---' }, *rows].map { |row| "| #{row.join(' | ')} |" }
+    end
+
+    # @return [Array(String, String)] short error class and a cell-safe, shortened message
+    def error_and_detail(result)
+      text = result.problems.join('; ')
+      match = ERROR_LINE.match(text)
+      error = match ? match[:error].delete_prefix('Html2rss::').delete_prefix('RequestService::') : '-'
+      [error, cell(match ? match[:message] : text)]
+    end
+
+    # Drops request ids, rounds fractional seconds, truncates, then escapes for a table cell.
+    def cell(text)
+      text = text.gsub(/,?\s*request_id=[\w-]+/, '').gsub(/(\d+\.\d+) seconds/) do
+        "#{Regexp.last_match(1).to_f.round} seconds"
+      end
+      text = text.gsub(/\s+/, ' ').strip
+      text = "#{text[0, DETAIL_LIMIT - 3].rstrip}..." if text.length > DETAIL_LIMIT
+      text.gsub('|', '\\|')
+    end
+  end
+
   private
 
   def failing(results) = results.select { |result| result.status == :failed }
@@ -87,26 +122,31 @@ class FetchReport
   def section(title, lines, note)
     return if lines.empty?
 
-    "## #{title} (#{lines.size})\n\n#{note}\n\n#{lines.join("\n")}"
+    count = lines.first.start_with?('| ') ? lines.size - 2 : lines.size
+    "## #{title} (#{count})\n\n#{note}\n\n#{lines.join("\n")}"
   end
 
   def due_lines
-    failing(@results).select { |result| days_failing(result) >= REMOVAL_AFTER_DAYS }
-                     .map { |result| "- `#{result.file_name}` since #{@failing_since.fetch(result.file_name)}" }
+    rows = failing(@results).select { |result| days_failing(result) >= REMOVAL_AFTER_DAYS }
+                            .map { |result| [code(result), @failing_since.fetch(result.file_name)] }
+    Table.render(%w[Config Since], rows)
   end
 
   def failing_lines
-    failing(@results).reject { |result| days_failing(result) >= REMOVAL_AFTER_DAYS }.map do |result|
-      "- `#{result.file_name}` since #{@failing_since.fetch(result.file_name)}: #{result.problems.join('; ')}"
+    rows = failing(@results).reject { |result| days_failing(result) >= REMOVAL_AFTER_DAYS }.map do |result|
+      error, detail = Table.error_and_detail(result)
+      [code(result), @failing_since.fetch(result.file_name), error, detail]
     end
+    Table.render(%w[Config Since Error Detail], rows)
   end
 
   def stale_lines
-    stale.map do |result|
+    rows = stale.map do |result|
       newest = result.newest_published_at.to_date
       due = (@today - newest).to_i > STALE_REMOVAL_AFTER_DAYS ? ' (due for removal)' : ''
-      "- `#{result.file_name}` newest item #{newest}#{due}"
+      [code(result), "#{newest}#{due}"]
     end
+    Table.render(['Config', 'Newest item'], rows)
   end
 
   def exempt_lines
@@ -116,7 +156,12 @@ class FetchReport
     end
   end
 
-  def blocked_lines = @results.select { |result| result.status == :blocked }.map { |result| "- `#{result.file_name}`" }
+  def blocked_lines
+    rows = @results.select { |result| result.status == :blocked }.map do |result|
+      [code(result), Table.error_and_detail(result).last]
+    end
+    Table.render(%w[Config Detail], rows)
+  end
 
   def warning_lines
     @results.filter_map do |result|
@@ -124,6 +169,8 @@ class FetchReport
       "- `#{result.file_name}`: #{warnings.join(', ')}" if result.status == :passed && warnings.any?
     end
   end
+
+  def code(result) = "`#{result.file_name}`"
 
   def state_comment
     state = { failing_since: @failing_since.transform_values(&:iso8601) }
