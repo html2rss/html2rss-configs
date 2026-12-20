@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/html2rss/html2rss/refs/heads/master/schema/html2rss-config.schema.json
+directory:
+  topics:
+    - civic
+    - research
+  title: "SIPRI — Press releases"
+  summary: "Press releases from the Stockholm International Peace Research Institute."
+channel:
+  title: "SIPRI — Press releases"
+  url: https://www.sipri.org/media/pressreleases
+  language: en
+  time_zone: UTC
+  ttl: 360
+selectors:
+  items:
+    selector: '.views-row:has(a[href^="/media/press-release/20"])'
+    enhance: false
+  title:
+    selector: "h3 a"
+  url:
+    selector: "h3 a"
+    extractor: href
+  description:
+    selector: "p"
