@@ -12,7 +12,7 @@ channel:
   ttl: 180
 selectors:
   items:
-    selector: "article[class*='b-top-table-list'], .b-gallery__slide-summary:not(:has(a[href^='/brandstory']))"
+    selector: "article[class*='b-top-table-list'], .b-gallery__slide-summary:not(:has(a[href^='/brandstory'])):not(:has(a[href^='/specialreports']))"
     enhance: false
   title:
     selector: "h2.c-heading, h3.c-heading"
