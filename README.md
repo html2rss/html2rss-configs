@@ -44,6 +44,8 @@ Parameterized configs (`%<param>s` placeholders) need a `parameters` section wit
 
 ## Contributing
 
+New here? Start at [Development setup](https://html2rss.github.io/get-involved/development-setup/): clone the workspace, run `make bootstrap` and `make doctor`.
+
 Read [AGENTS.md](AGENTS.md) for the config rules and the full quality gate. Before you open a PR, run:
 
 ```bash
